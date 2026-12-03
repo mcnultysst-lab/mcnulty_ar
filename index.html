@@ -447,6 +447,7 @@ table.tbl tbody tr.total td:first-child{background:#fff}
             <button class="admin-only" hidden onclick="openUserMgmtModal()">직원 계정 관리 (등록·비번 재설정·삭제)<small>새 직원 아이디 발급, 비밀번호 재발급 및 퇴사자 차단</small></button>
             <button class="admin-only" hidden onclick="openAccessLogsModal()">직원 접속 기록 조회<small>누가 언제 대시보드를 열람했는지 확인</small></button>
             <button onclick="downloadCurrentJson()">화면 데이터 백업(CSV)<small>표시 중인 거래처 내역을 CSV 로 저장</small></button>
+            <button onclick="openChangePwModal()">내 비밀번호 변경<small>현재 로그인한 계정의 비밀번호를 직접 변경</small></button>
             <button onclick="logoutApp()">로그아웃</button>
           </div>
         </div>
@@ -911,6 +912,39 @@ table.tbl tbody tr.total td:first-child{background:#fff}
   </div>
 </div>
 
+<!-- ==================== 내 비밀번호 변경 모달 (전 직원 공통) ==================== -->
+<div class="modal" id="changePwModal">
+  <div class="modal-box" style="max-width:420px">
+    <div class="modal-h">
+      <h3>내 비밀번호 변경</h3>
+      <button class="x" onclick="closeChangePwModal()">&times;</button>
+    </div>
+    <form onsubmit="submitChangeMyPw(event)">
+      <div class="modal-b">
+        <div class="pad">
+          <div class="ask-desc">초기 발급받은 비밀번호를 본인이 사용할 새 비밀번호로 변경합니다. (영문/숫자 6자 이상)</div>
+          <div class="um-field" style="margin-bottom:12px">
+            <label for="curSelfPw">현재 비밀번호</label>
+            <input id="curSelfPw" class="fin" type="password" autocomplete="current-password" placeholder="현재 비밀번호 입력" required>
+          </div>
+          <div class="um-field" style="margin-bottom:12px">
+            <label for="newSelfPw">새 비밀번호</label>
+            <input id="newSelfPw" class="fin" type="password" autocomplete="new-password" placeholder="새 비밀번호 (6자 이상)" required>
+          </div>
+          <div class="um-field">
+            <label for="newSelfPwConfirm">새 비밀번호 확인</label>
+            <input id="newSelfPwConfirm" class="fin" type="password" autocomplete="new-password" placeholder="새 비밀번호 다시 입력" required>
+          </div>
+        </div>
+      </div>
+      <div class="modal-f">
+        <button type="button" class="btn ghost" onclick="closeChangePwModal()">취소</button>
+        <button type="submit" class="btn" id="btnSubmitSelfPw">비밀번호 변경</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div id="toast"></div>
 <input type="file" id="excelUpload" accept=".xlsx,.xls" hidden onchange="handleExcelUpload(event)">
 
@@ -1104,6 +1138,88 @@ async function logoutApp() {
   $('menuList').classList.remove('on');
   if (sb) await sb.auth.signOut();
   location.reload();
+}
+
+/* ---------------- 내 비밀번호 직접 변경 (전 직원 공통) ---------------- */
+function openChangePwModal() {
+  $('menuList').classList.remove('on');
+  if (!sb || !currentProfile) {
+    toast('로그인 상태에서만 비밀번호를 변경할 수 있습니다.');
+    return;
+  }
+  $('curSelfPw').value = '';
+  $('newSelfPw').value = '';
+  $('newSelfPwConfirm').value = '';
+  $('changePwModal').classList.add('on');
+  setTimeout(() => $('curSelfPw').focus(), 50);
+}
+
+function closeChangePwModal() {
+  $('changePwModal').classList.remove('on');
+}
+
+async function submitChangeMyPw(ev) {
+  ev.preventDefault();
+  if (!sb || !currentProfile) return;
+
+  const curPw = $('curSelfPw').value.trim();
+  const newPw = $('newSelfPw').value.trim();
+  const confirmPw = $('newSelfPwConfirm').value.trim();
+
+  if (!curPw || !newPw || !confirmPw) {
+    toast('모든 항목을 입력해 주세요.');
+    return;
+  }
+  if (HAS_HANGUL.test(newPw)) {
+    toast('새 비밀번호에 한글이 포함되어 있습니다. 영문/숫자로 입력해 주세요.');
+    return;
+  }
+  if (newPw.length < 6) {
+    toast('새 비밀번호는 6자 이상으로 입력해 주세요.');
+    return;
+  }
+  if (newPw !== confirmPw) {
+    toast('새 비밀번호와 확인 비밀번호가 일치하지 않습니다.');
+    return;
+  }
+  if (curPw === newPw) {
+    toast('현재 비밀번호와 다른 새 비밀번호를 입력해 주세요.');
+    return;
+  }
+
+  const btn = $('btnSubmitSelfPw');
+  btn.disabled = true;
+  btn.textContent = '변경 중…';
+
+  try {
+    // 1. 현재 비밀번호 본인 확인
+    const { error: verifyErr } = await sb.auth.signInWithPassword({
+      email: toAuthEmail(currentProfile.login_id),
+      password: curPw
+    });
+    if (verifyErr) {
+      toast('현재 비밀번호가 올바르지 않습니다.');
+      $('curSelfPw').focus();
+      return;
+    }
+
+    // 2. 새 비밀번호로 즉시 업데이트
+    const { error: updateErr } = await sb.auth.updateUser({
+      password: newPw
+    });
+    if (updateErr) {
+      toast('비밀번호 변경 실패: ' + updateErr.message);
+      return;
+    }
+
+    closeChangePwModal();
+    toast('비밀번호가 변경되었습니다. 다음 로그인부터 새 비밀번호를 사용해 주세요.');
+  } catch (err) {
+    toast('오류가 발생했습니다: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '비밀번호 변경';
+  }
 }
 
 /* ---------------- 직원 계정 관리 (관리자 전용) ---------------- */
