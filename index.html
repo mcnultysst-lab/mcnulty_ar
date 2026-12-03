@@ -918,8 +918,8 @@ table.tbl tbody tr.total td:first-child{background:#fff}
 /* =====================================================================
    1단계에서 복사한 Supabase Project URL 과 anon public key 를 아래에 넣으세요
    ===================================================================== */
-const SUPABASE_URL = https://chiwcjvlkckrczwyjrlz.supabase.co.;
-const SUPABASE_ANON_KEY = sb_publishable_-NcUblCpLFe31uvK8AHPJg_mRHSgszL;
+const SUPABASE_URL = 'https://chiwcjvlkckrczwyjrlz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_-NcUblCpLFe31uvK8AHPJg_mRHSgszL';
 
 const isSupabaseReady = SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY.length > 20;
 const sb = isSupabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
