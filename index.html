@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 /* ============================================================
    채권 관리 대시보드 · Monochrome + Red design system
@@ -62,40 +63,37 @@ body{
 .gate-box{width:100%;max-width:372px}
 .gate-mark{width:46px;height:46px;background:var(--ink);display:flex;align-items:center;justify-content:center;margin-bottom:26px}
 .gate-box h1{margin:0;font-size:21px;font-weight:900;letter-spacing:-.02em}
-.gate-sub{margin:6px 0 30px;font-size:12.5px;color:var(--ink-3);letter-spacing:.01em}
-.gate-lb{display:block;font-size:11px;font-weight:700;color:var(--ink-3);letter-spacing:.08em;margin-bottom:8px}
-#pw{
+.gate-sub{margin:6px 0 26px;font-size:12.5px;color:var(--ink-3);letter-spacing:.01em}
+.gate-field{margin-bottom:18px}
+.gate-lb{display:block;font-size:11px;font-weight:700;color:var(--ink-3);letter-spacing:.08em;margin-bottom:6px}
+.gate-inp{
   width:100%;border:0;border-bottom:1.5px solid var(--line-2);background:transparent;
-  padding:10px 2px;font-size:16px;color:var(--ink);outline:none;font-family:inherit;letter-spacing:.08em;
+  padding:10px 2px;font-size:16px;color:var(--ink);outline:none;font-family:inherit;letter-spacing:.04em;
 }
-#pw:focus{border-bottom-color:var(--ink)}
-#pw::placeholder{color:#C9C9C9;letter-spacing:0}
+.gate-inp:focus{border-bottom-color:var(--ink)}
+.gate-inp::placeholder{color:#C9C9C9;letter-spacing:0}
 .pw-wrap{position:relative}
-.pw-wrap #pw{padding-right:50px}
+.pw-wrap .gate-inp{padding-right:50px}
 .pw-eye{
   position:absolute;right:0;bottom:9px;border:0;background:none;font-family:inherit;
   font-size:11px;font-weight:700;color:var(--ink-4);cursor:pointer;padding:2px 0;letter-spacing:.02em;
 }
 .pw-eye:hover{color:var(--ink)}
 .gate-msg.warn{color:var(--ink);border-left:3px solid var(--red);background:#F5F5F5;padding:8px 11px;font-weight:600;font-size:12px;line-height:1.55}
-.fin{width:100%;border:1px solid var(--line-2);background:#fff;padding:11px 12px;font-size:15px;font-family:inherit;color:var(--ink);outline:none;letter-spacing:.06em}
+.fin{width:100%;border:1px solid var(--line-2);background:#fff;padding:9px 11px;font-size:13.5px;font-family:inherit;color:var(--ink);outline:none}
 .fin:focus{border-color:var(--ink)}
-.fin::placeholder{color:#C9C9C9;letter-spacing:0}
-.pw-wrap.box .fin{padding-right:56px}
-.pw-wrap.box .pw-eye{bottom:13px;right:10px}
+.fin::placeholder{color:#C9C9C9}
 .ask-desc{font-size:12.5px;color:var(--ink-3);line-height:1.7;margin-bottom:14px}
 .ask-desc b{color:var(--ink)}
-.ask-desc code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:#F2F2F2;padding:1px 5px}
-.code{width:100%;border:1px solid var(--line-2);background:#FAFAFA;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.65;color:var(--ink);resize:vertical;height:92px;word-break:break-all}
 #gateBtn{
-  width:100%;margin-top:22px;padding:13px;background:var(--ink);color:#fff;border:0;
+  width:100%;margin-top:16px;padding:13px;background:var(--ink);color:#fff;border:0;
   font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:.02em;
 }
 #gateBtn:hover{background:#000}
 #gateBtn:disabled{background:#C4C4C4;cursor:default}
 .gate-msg{min-height:18px;margin-top:10px;font-size:12.5px;color:var(--red);font-weight:600}
 .gate-msg.ok{color:var(--ink-3);font-weight:400}
-.gate-foot{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gate-foot{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .linkbtn{background:none;border:0;padding:0;font-family:inherit;font-size:12px;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .linkbtn:hover{color:var(--ink)}
 
@@ -106,6 +104,7 @@ body{
 .top h1{margin:0;font-size:16px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:5px;font-size:11.5px;color:var(--ink-3)}
 .badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);padding:2px 8px;font-weight:700;color:var(--ink);font-size:11px}
+.badge.user{background:#FAFAFA;font-weight:600}
 .badge-dot{width:6px;height:6px;background:var(--ink);border-radius:50%}
 .top-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .inp{
@@ -120,7 +119,8 @@ body{
 .btn:hover{background:#000}
 .btn.ghost{background:#fff;color:var(--ink);border-color:var(--line-2)}
 .btn.ghost:hover{border-color:var(--ink);background:#fff}
-.btn i{display:flex}
+.btn.danger-sm{background:#fff;color:var(--red);border-color:var(--red-line);padding:5px 10px;font-size:11.5px}
+.btn.danger-sm:hover{background:var(--red-soft);border-color:var(--red)}
 
 /* ---------- hero ---------- */
 .hero{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:14px;margin-top:18px}
@@ -200,6 +200,7 @@ body{
 .tw.scroll-y{max-height:440px}
 table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;min-width:760px}
 table.tbl.wide{min-width:920px}
+table.tbl.compact{min-width:540px}
 table.tbl thead th{
   position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid var(--ink);
   padding:10px 12px;font-size:11px;font-weight:700;color:var(--ink-3);letter-spacing:.04em;
@@ -224,6 +225,8 @@ table.tbl tbody tr.total td:first-child{background:#fff}
 .muted{color:var(--ink-3) !important}
 .chip{display:inline-block;border:1px solid var(--line-2);padding:1px 6px;font-size:10.5px;font-weight:600;color:var(--ink-3)}
 .chip.red{border-color:var(--red-line);color:var(--red);background:var(--red-soft)}
+.chip.blue{border-color:var(--blue-line);color:var(--blue);background:var(--blue-soft)}
+
 /* 주의 배너 */
 .caution-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:13px 18px;background:var(--red-soft);border:1px solid var(--red-line);border-left:4px solid var(--red);cursor:pointer;flex-wrap:wrap}
 .caution-banner:hover{background:#FEE7E4}
@@ -235,13 +238,6 @@ table.tbl tbody tr.total td:first-child{background:#fff}
 .cb-sub b{color:var(--red-2)}
 .cb-go{font-size:12px;font-weight:700;color:var(--red);white-space:nowrap}
 
-/* 파란색 강조 계열 — 60일 이상 미확정 출고 / 주의 파생 카드 */
-.risk.blue{border-color:var(--blue-line)}
-.risk.blue:hover{border-color:var(--blue);background:var(--blue-soft)}
-.risk.blue .risk-v{color:var(--blue)}
-.risk.blue .risk-lb{color:var(--blue-2)}
-.risk.blue .risk-go{color:var(--blue)}
-.chip.blue{border-color:var(--blue-line);color:var(--blue);background:var(--blue-soft)}
 .modal-h.info h3::before{background:var(--blue)}
 .confirm-banner{background:var(--blue-soft);border:1px solid var(--blue-line);border-left:4px solid var(--blue)}
 .confirm-banner .cb-ico{background:var(--blue)}
@@ -267,7 +263,12 @@ table.tbl tbody tr.total td:first-child{background:#fff}
 .modal-b{padding:0 0 4px;overflow:auto;-webkit-overflow-scrolling:touch;flex:1}
 .modal-b .pad{padding:14px 18px}
 .modal-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
-.searchbox{border:1px solid var(--line);background:#FAFAFA;padding:14px 16px;margin:14px 18px}
+
+/* ---------- user management form ---------- */
+.um-form{display:grid;grid-template-columns:1.1fr 1.2fr 1fr 1fr 1fr auto;gap:8px;align-items:end;padding:16px 18px;background:#FAFAFA;border-bottom:1px solid var(--line)}
+.um-field label{display:block;font-size:11px;font-weight:700;color:var(--ink-3);margin-bottom:4px}
+.um-sel{width:100%;border:1px solid var(--line-2);background:#fff;padding:9px 8px;font-size:13px;font-family:inherit;color:var(--ink);outline:none}
+.um-sel:focus{border-color:var(--ink)}
 
 /* ---------- client detail modal (거래처 세부내용 요약) ---------- */
 #clientDetailModal{z-index:150}
@@ -305,7 +306,6 @@ table.tbl tbody tr.total td:first-child{background:#fff}
 .cd-item-l{font-size:12px;color:var(--ink-2);font-weight:500;min-width:0}
 .cd-item.emph .cd-item-l{font-weight:700;color:var(--ink)}
 .cd-item.blue .cd-item-l{font-weight:700;color:var(--blue-2)}
-.cd-coltag{display:inline-block;font-size:10px;font-weight:700;color:var(--ink-4);background:#F2F2F2;padding:1px 5px;margin-right:5px;vertical-align:1px}
 .cd-item-v{font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap}
 .cd-item.emph .cd-item-v{font-weight:900;font-size:14px}
 .cd-item.blue .cd-item-v{color:var(--blue);font-weight:900}
@@ -317,14 +317,10 @@ table.tbl tbody tr.total td:first-child{background:#fff}
 .cd-av{font-size:14px;font-weight:800;color:var(--ink);margin-top:6px}
 .cd-acell.red .cd-av{color:var(--red);font-weight:900}
 
-/* ---------- empty / loading ---------- */
+/* ---------- empty / toast / menu ---------- */
 .empty{padding:34px 18px;text-align:center;color:var(--ink-4);font-size:13px}
-.spin{width:15px;height:15px;border:2px solid var(--line-2);border-top-color:var(--ink);border-radius:50%;display:inline-block;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:8px}
-@keyframes sp{to{transform:rotate(360deg)}}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;font-size:13px;font-weight:600;z-index:300;display:none;max-width:90vw;text-align:center}
 #toast.on{display:block}
-
-/* ---------- menu ---------- */
 .menu{position:relative}
 .menu-list{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--ink);min-width:250px;z-index:80;display:none;box-shadow:0 10px 30px rgba(0,0,0,.14)}
 .menu-list.on{display:block}
@@ -338,6 +334,7 @@ table.tbl tbody tr.total td:first-child{background:#fff}
   .hero{grid-template-columns:minmax(0,1fr)}
   .risk-stack{grid-template-rows:none;grid-template-columns:1fr 1fr}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .um-form{grid-template-columns:1fr 1fr}
 }
 @media (max-width:760px){
   body{font-size:13.5px}
@@ -361,7 +358,6 @@ table.tbl tbody tr.total td:first-child{background:#fff}
   .modal{padding:0}
   .modal-box{max-width:100%;max-height:100dvh;height:100dvh;border:0}
   .modal-b .pad{padding:12px 13px}
-  .searchbox{margin:12px 13px}
   .sec{margin-top:17px}
   .tip{bottom:auto;top:calc(100% - 4px)}
   .tip::after{bottom:auto;top:-6px;left:22px}
@@ -370,6 +366,7 @@ table.tbl tbody tr.total td:first-child{background:#fff}
   .cd-sec{padding:12px 14px 6px}
   .cd-grid{grid-template-columns:1fr}
   .cd-aging{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .um-form{grid-template-columns:1fr}
 }
 @media print{
   .top-r,.menu,.info,.modal,.gate{display:none !important}
@@ -391,25 +388,27 @@ table.tbl tbody tr.total td:first-child{background:#fff}
       </svg>
     </div>
     <h1>채권 관리 대시보드</h1>
-    <p class="gate-sub">한국맥널티(주) 커피사업부 · 접근 권한이 있는 사용자만 열람할 수 있습니다.</p>
+    <p class="gate-sub">한국맥널티(주) 커피사업부 · 발급받은 개인 아이디와 비밀번호로 로그인하세요.</p>
     <form id="gateForm" autocomplete="off">
-      <label class="gate-lb" for="pw">비밀번호</label>
-      <div class="pw-wrap">
-        <input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호 입력"
-               inputmode="latin" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
-        <button type="button" class="pw-eye" id="pwEye" onclick="togglePwView()">보기</button>
+      <div class="gate-field">
+        <label class="gate-lb" for="loginId">아이디</label>
+        <input id="loginId" class="gate-inp" type="text" autocomplete="username" placeholder="아이디 입력"
+               inputmode="latin" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next">
+      </div>
+      <div class="gate-field">
+        <label class="gate-lb" for="pw">비밀번호</label>
+        <div class="pw-wrap">
+          <input id="pw" class="gate-inp" type="password" autocomplete="current-password" placeholder="비밀번호 입력"
+                 inputmode="latin" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+          <button type="button" class="pw-eye" id="pwEye" onclick="togglePwView()">보기</button>
+        </div>
       </div>
       <div class="gate-msg" id="gateMsg"></div>
-      <button type="submit" id="gateBtn">확인</button>
+      <button type="submit" id="gateBtn">로그인</button>
     </form>
     <div class="gate-foot">
-      <button type="button" class="linkbtn" onclick="pickDataFile()">엑셀 파일로 열기</button>
-      <button type="button" class="linkbtn" onclick="toggleGateHelp()">도움말</button>
-    </div>
-    <div id="gateHelp" class="gate-msg ok" hidden style="margin-top:14px;line-height:1.7">
-      데이터는 <b>암호화된 파일(data.enc)</b>로 보관되며, 비밀번호를 모르면 내용을 열 수 없습니다.
-      비밀번호는 <b>index.html 안에 단방향 해시</b>로만 기록되고 평문은 어디에도 저장되지 않습니다.
-      비밀번호를 바꿀 수 있는 사람은 <b>이 파일을 수정·배포할 수 있는 관리자 1인</b>뿐입니다.
+      <button type="button" class="linkbtn" onclick="pickDataFile()">엑셀 파일로 임시 열기</button>
+      <span class="dim" style="font-size:11.5px">계정 문의: 영업지원팀 관리자</span>
     </div>
   </div>
 </div>
@@ -423,6 +422,7 @@ table.tbl tbody tr.total td:first-child{background:#fff}
         <h1>한국맥널티(주) 커피사업부 채권 관리 대시보드</h1>
         <div class="top-meta">
           <span class="badge" id="dataBaseDateContainer" hidden><i class="badge-dot"></i><span id="dataBaseDateDisplay"></span></span>
+          <span class="badge user" id="currentUserBadge" hidden></span>
           <span id="updateTimeDisplay"></span>
           <span id="loadState"></span>
         </div>
@@ -430,20 +430,24 @@ table.tbl tbody tr.total td:first-child{background:#fff}
       <div class="top-r">
         <input type="text" id="clientSearchInput" class="inp" placeholder="거래처명 검색" onkeypress="handleSearch(event)">
         <button class="btn ghost" onclick="searchClient()">검색</button>
-        <button class="btn ghost" onclick="pickDataFile()" title="Data.xlsx 로 즉시 갱신">
+        <button class="btn ghost admin-only" id="btnExcelUpload" hidden onclick="pickDataFile()" title="Data.xlsx 로 즉시 갱신 및 서버 반영">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M12 17V4M6 10l6-6 6 6M4 20h16"/></svg>
           엑셀 업로드
         </button>
+        <button class="btn admin-only" id="btnUserMgmt" hidden onclick="openUserMgmtModal()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          계정 관리
+        </button>
         <div class="menu">
-          <button class="btn ghost" onclick="toggleMenu(event)" title="데이터/보안 관리">
+          <button class="btn ghost" onclick="toggleMenu(event)" title="메뉴">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
-            관리
+            메뉴
           </button>
           <div class="menu-list" id="menuList">
-            <button onclick="exportEncrypted()">암호화 데이터 파일 생성<small>현재 데이터를 data.enc 로 내려받습니다 (배포용)</small></button>
-            <button onclick="changePassword()">비밀번호 변경<small>관리자 비밀번호를 먼저 입력해야 합니다 · 관리자 전용</small></button>
+            <button class="admin-only" hidden onclick="openUserMgmtModal()">직원 계정 관리 (등록·퇴사 삭제)<small>새 직원 아이디 발급 및 퇴사자 접근 즉시 차단</small></button>
+            <button class="admin-only" hidden onclick="openAccessLogsModal()">직원 접속 기록 조회<small>누가 언제 대시보드를 열람했는지 확인</small></button>
             <button onclick="downloadCurrentJson()">화면 데이터 백업(CSV)<small>표시 중인 거래처 내역을 CSV 로 저장</small></button>
-            <button onclick="lockApp()">잠금</button>
+            <button onclick="logoutApp()">로그아웃</button>
           </div>
         </div>
       </div>
@@ -640,6 +644,7 @@ table.tbl tbody tr.total td:first-child{background:#fff}
   </main>
 </div>
 
+<!-- ==================== MODALS ==================== -->
 <div class="modal" id="longTermModal">
   <div class="modal-box">
     <div class="modal-h danger">
@@ -825,42 +830,83 @@ table.tbl tbody tr.total td:first-child{background:#fff}
   </div>
 </div>
 
-<div class="modal" id="askModal">
-  <div class="modal-box" style="max-width:430px">
-    <div class="modal-h"><h3 id="askTitle">비밀번호 입력</h3><button class="x" onclick="askCancel()">&times;</button></div>
+<!-- ==================== 직원 계정 관리 모달 (관리자 전용) ==================== -->
+<div class="modal" id="userMgmtModal">
+  <div class="modal-box" style="max-width:960px">
+    <div class="modal-h">
+      <h3>직원 계정 관리 · 신규 발급 및 퇴사자 삭제</h3>
+      <button class="x" onclick="closeUserMgmtModal()">&times;</button>
+    </div>
+    <form class="um-form" onsubmit="createEmployee(event)">
+      <div class="um-field">
+        <label>아이디 (영문/숫자)</label>
+        <input id="newUserId" class="fin" type="text" placeholder="예: hong" autocapitalize="off" required>
+      </div>
+      <div class="um-field">
+        <label>비밀번호 (6자 이상)</label>
+        <input id="newUserPw" class="fin" type="text" placeholder="초기 비밀번호" required>
+      </div>
+      <div class="um-field">
+        <label>이름</label>
+        <input id="newUserName" class="fin" type="text" placeholder="예: 홍길동" required>
+      </div>
+      <div class="um-field">
+        <label>부서</label>
+        <input id="newUserDept" class="fin" type="text" placeholder="예: 유통영업">
+      </div>
+      <div class="um-field">
+        <label>권한</label>
+        <select id="newUserRole" class="um-sel">
+          <option value="user">일반 열람자</option>
+          <option value="admin">관리자</option>
+        </select>
+      </div>
+      <button type="submit" class="btn" id="btnCreateUser">계정 발급</button>
+    </form>
     <div class="modal-b">
-      <div class="pad">
-        <div class="ask-desc" id="askDesc"></div>
-        <div class="pw-wrap box">
-          <input id="askInput" type="password" class="fin" autocomplete="off" inputmode="latin" autocapitalize="off" autocorrect="off" spellcheck="false">
-          <button type="button" class="pw-eye" id="askEye" onclick="toggleAskView()">보기</button>
-        </div>
-        <div class="gate-msg" id="askMsg"></div>
+      <div class="pad sec-sub">퇴사자 계정을 <b>[퇴사 삭제]</b> 하면 해당 직원의 채권 데이터 열람 권한이 즉시 차단됩니다.</div>
+      <div class="tw scroll-y">
+        <table class="tbl compact">
+          <thead><tr>
+            <th>아이디</th>
+            <th>이름</th>
+            <th>부서</th>
+            <th>권한</th>
+            <th>등록일</th>
+            <th class="r">관리</th>
+          </tr></thead>
+          <tbody id="userListBody"></tbody>
+        </table>
       </div>
     </div>
     <div class="modal-f">
-      <button class="btn ghost" onclick="askCancel()">취소</button>
-      <button class="btn" id="askOk" onclick="askOk()">확인</button>
+      <button class="btn ghost" onclick="closeUserMgmtModal()">닫기</button>
     </div>
   </div>
 </div>
 
-<div class="modal" id="snippetModal">
-  <div class="modal-box" style="max-width:660px">
-    <div class="modal-h"><h3>index.html 에 반영할 설정값</h3><button class="x" onclick="closeSnippet()">&times;</button></div>
+<!-- ==================== 직원 접속 기록 모달 (관리자 전용) ==================== -->
+<div class="modal" id="accessLogsModal">
+  <div class="modal-box" style="max-width:760px">
+    <div class="modal-h">
+      <h3>직원 접속 기록 (최근 100건)</h3>
+      <button class="x" onclick="closeAccessLogsModal()">&times;</button>
+    </div>
     <div class="modal-b">
-      <div class="pad">
-        <div class="ask-desc">
-          ① 아래 <b>복사</b> 버튼을 누르고<br>
-          ② index.html 에서 기존 <code>const AUTH = { ... };</code> 줄을 이 값으로 <b>교체</b><br>
-          ③ 저장 후 배포하고, 방금 내려받은 <b>data.enc 도 함께 배포</b>하세요.
-        </div>
-        <textarea class="code" id="snipBox" readonly spellcheck="false"></textarea>
+      <div class="tw scroll-y">
+        <table class="tbl compact">
+          <thead><tr>
+            <th>접속 일시</th>
+            <th>아이디</th>
+            <th>이름</th>
+            <th>부서</th>
+          </tr></thead>
+          <tbody id="accessLogsBody"></tbody>
+        </table>
       </div>
     </div>
     <div class="modal-f">
-      <button class="btn ghost" onclick="closeSnippet()">닫기</button>
-      <button class="btn" onclick="copySnippet()">복사</button>
+      <button class="btn ghost" onclick="closeAccessLogsModal()">닫기</button>
     </div>
   </div>
 </div>
@@ -870,16 +916,25 @@ table.tbl tbody tr.total td:first-child{background:#fff}
 
 <script>
 /* =====================================================================
-   채권 관리 대시보드 · 애플리케이션 스크립트
+   1단계에서 복사한 Supabase Project URL 과 anon public key 를 아래에 넣으세요
    ===================================================================== */
-const KEY_PW = 'mc_ar_pw';
-const DATA_URL = 'data.enc';
+const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
 
+const isSupabaseReady = SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY.length > 20;
+const sb = isSupabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const toAuthEmail = (id) => {
+  const s = String(id || '').trim().toLowerCase();
+  return s.includes('@') ? s : s + '@mcnulty.local';
+};
+
+/* =====================================================================
+   공통 유틸리티 및 상태
+   ===================================================================== */
 const $ = (id) => document.getElementById(id);
 const formatKRW = (n) => new Intl.NumberFormat('ko-KR').format(Math.round(n || 0));
 const formatMil = (n) => new Intl.NumberFormat('ko-KR').format(Math.round((n || 0) / 1000000));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-/* 거래처명 셀 — S열 "주의" / M열 "미확정" 칩 표시 */
 const clientCell = (c) => esc(c.client)
   + (c.caution ? ' <span class="chip red">주의</span>' : '')
   + (c.unshipped > 0 ? ' <span class="chip blue">미확정</span>' : '');
@@ -893,13 +948,16 @@ const parseNum = (val) => {
   return isNaN(num) ? 0 : num;
 };
 
-/* ---------------- state ---------------- */
+let currentProfile = null;
+let currentPayload = null;
 let rawData = [];
 let recordsById = {};
 let deptData = {};
 let managerData = {};
 let longTermClients = [];
 let uncollectibleClients = [];
+let cautionClients = [];
+let unshippedClients = [];
 
 let activeManagerName = null;
 let clientSortColumn = 'current';   let clientSortAsc = false;
@@ -908,73 +966,15 @@ let activeDeptName = null;
 let deptSortColumn = 'current';     let deptSortAsc = false;
 let longTermSortColumn = 'longterm';let longTermSortAsc = false;
 let uncollectibleSortColumn = 'current'; let uncollectibleSortAsc = false;
-
-let cautionClients = [];                 // S열 "주의" 표기 거래처
-let unshippedClients = [];               // M열 > 0 : 60일 이상 출고 후 매출 미확정 거래처
 let cautionSortColumn = 'current';  let cautionSortAsc = false;
+let unshippedSortColumn = 'unshipped'; let unshippedSortAsc = false;
 
 let dynamicHeaders = {
   m0: '당월 발생분', m1: '1개월전 발생분', m2: '2개월전 발생분', lt: '장기미수',
   shippedI: '매출 미처리 누적금액', shippedJ: '당월 출고 매출금액'
 };
 
-let currentPayload = null;     // 마지막으로 로드된 데이터(재암호화용)
-let currentPassword = null;    // 잠금 해제에 사용한 비밀번호(세션 내에서만 사용)
-
-/* ---------------- crypto ---------------- */
-const AUTH  = { salt: "1qxi4YQ0eazy3umZgNjzfQ==", iter: 210000, hash: "NOCpyudFjduSF0lp0dUj+et/vSOf6ldKDQXSP0FdRTU=" };
-const ADMIN = { salt: "OoZtMPXmE/FW1mNazRNRTw==", iter: 210000, hash: "t3bt/ouryTXDS/RRkt+erVhJoCgeNNtWnrfciU6RIRY=" };
-
-const b64ToBuf = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-const bufToB64 = (buf) => { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
-const ITER = 210000;
-
-async function pbkdf2Bits(pw, salt, iter, bytes) {
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
-  return crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: iter || ITER, hash: 'SHA-256' }, base, (bytes || 32) * 8);
-}
-function timingSafeEqual(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
-  let r = 0;
-  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return r === 0;
-}
-async function verifyPassword(pw) {
-  const bits = await pbkdf2Bits(pw, b64ToBuf(AUTH.salt), AUTH.iter, 32);
-  return timingSafeEqual(bufToB64(bits), AUTH.hash);
-}
-async function verifyAdmin(pw) {
-  const bits = await pbkdf2Bits(pw, b64ToBuf(ADMIN.salt), ADMIN.iter, 32);
-  return timingSafeEqual(bufToB64(bits), ADMIN.hash);
-}
-
-async function deriveKey(pw, salt, iter) {
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt, iterations: iter || ITER, hash: 'SHA-256' },
-    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
-  );
-}
-async function encryptPayload(payload, pw) {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveKey(pw, salt, ITER);
-  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(payload)));
-  return { v: 1, kdf: 'PBKDF2-SHA256', iter: ITER, salt: bufToB64(salt), iv: bufToB64(iv), ct: bufToB64(ct) };
-}
-async function decryptPayload(env, pw) {
-  const key = await deriveKey(pw, b64ToBuf(env.salt), env.iter);
-  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBuf(env.iv) }, key, b64ToBuf(env.ct));
-  return JSON.parse(new TextDecoder().decode(pt));
-}
-async function fetchEnvelope() {
-  const res = await fetch(DATA_URL + '?_=' + Date.now(), { cache: 'no-store' });
-  if (!res.ok) throw new Error('NOFILE');
-  return res.json();
-}
-
-/* ---------------- gate ---------------- */
-function toggleGateHelp() { const el = $('gateHelp'); el.hidden = !el.hidden; }
+/* ---------------- 로그인 및 세션 관리 ---------------- */
 function pickDataFile() { $('excelUpload').click(); }
 function togglePwView() {
   const el = $('pw');
@@ -983,7 +983,6 @@ function togglePwView() {
   $('pwEye').textContent = show ? '숨기기' : '보기';
   el.focus();
 }
-
 function setGateMsg(msg, kind) {
   const el = $('gateMsg');
   el.textContent = msg || '';
@@ -992,91 +991,272 @@ function setGateMsg(msg, kind) {
 const HAS_HANGUL = /[\u3131-\u318E\uAC00-\uD7A3]/;
 function koreanModeWarning(v) {
   return HAS_HANGUL.test(v)
-    ? '한글 입력 상태입니다. 키보드를 영문(ABC)으로 전환해 주세요. 지금은 "' + v + '" 로 입력되었습니다.'
+    ? '한글 입력 상태입니다. 키보드를 영문(ABC)으로 전환해 주세요.'
     : '';
 }
 
-async function doUnlock(ev) {
+async function doLogin(ev) {
   ev.preventDefault();
+  if (!sb) {
+    setGateMsg('Supabase 연결 키가 아직 입력되지 않았습니다. 코드 상단의 SUPABASE_URL 과 SUPABASE_ANON_KEY 를 설정해 주세요.', 'warn');
+    return;
+  }
+  const id = $('loginId').value.trim();
   const pw = $('pw').value.trim();
-  if (!pw) { setGateMsg('비밀번호를 입력해 주세요.'); return; }
-  const kw = koreanModeWarning(pw);
+  if (!id || !pw) { setGateMsg('아이디와 비밀번호를 모두 입력해 주세요.'); return; }
+  const kw = koreanModeWarning(id) || koreanModeWarning(pw);
   if (kw) { setGateMsg(kw, 'warn'); return; }
-  if (!window.crypto || !crypto.subtle) { setGateMsg('이 페이지는 https 환경에서만 열 수 있습니다.', 'warn'); return; }
-  try { guardAttempt(); } catch (e) { setGateMsg(e.msg, 'warn'); return; }
 
   const btn = $('gateBtn');
-  btn.disabled = true; btn.textContent = '확인 중…';
+  btn.disabled = true; btn.textContent = '로그인 중…';
   try {
-    setGateMsg('비밀번호를 확인하는 중입니다…', 'ok');
-    const ok = await verifyPassword(pw);
-    if (!ok) {
-      failCount++;
-      setGateMsg('비밀번호가 올바르지 않습니다. (영문/숫자 · 대소문자 확인)' + (failCount >= 3 ? '  ' + (5 - failCount) + '회 더 틀리면 잠시 잠깁니다.' : ''));
+    setGateMsg('계정 정보를 확인하는 중입니다…', 'ok');
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: toAuthEmail(id),
+      password: pw
+    });
+    if (error || !data.user) {
+      setGateMsg('아이디 또는 비밀번호가 올바르지 않습니다.');
       $('pw').value = ''; $('pw').focus();
       return;
     }
-    failCount = 0;
-    currentPassword = pw;
-    setGateMsg('데이터를 복호화하는 중입니다…', 'ok');
-    try {
-      const env = await fetchEnvelope();
-      const payload = await decryptPayload(env, pw);
-      enterApp(payload, pw);
-    } catch (e2) {
-      if (e2 && e2.message === 'NOFILE') {
-        setGateMsg('data.enc 파일이 없습니다. 아래 [엑셀 파일로 열기] 로 데이터를 올려 주세요.', 'warn');
-      } else {
-        setGateMsg('비밀번호는 맞지만 data.enc 가 다른 비밀번호로 만들어졌습니다. 아래 [엑셀 파일로 열기] 로 데이터를 올려 새 파일을 만들어 주세요.', 'warn');
-      }
-    }
+    await authorizeAndLoad(data.user, true);
   } catch (err) {
-    if (err && err.message === 'RATE') setGateMsg(err.msg, 'warn');
-    else setGateMsg('확인 중 오류가 발생했습니다. 새로고침 후 다시 시도해 주세요.', 'warn');
+    setGateMsg('로그인 중 오류가 발생했습니다: ' + err.message, 'warn');
   } finally {
-    btn.disabled = false; btn.textContent = '확인';
+    btn.disabled = false; btn.textContent = '로그인';
   }
 }
 
-let failCount = 0;
-function guardAttempt() {
-  if (failCount >= 5) {
-    const e = new Error('RATE');
-    e.msg = '비밀번호를 5회 잘못 입력했습니다. 잠시 후 다시 시도해 주세요.';
-    throw e;
-  }
-}
+async function authorizeAndLoad(user, writeLog) {
+  const { data: prof, error: profErr } = await sb
+    .from('user_profiles')
+    .select('*')
+    .eq('user_id', user.id)
+    .maybeSingle();
 
-async function boot() {
-  if (!window.crypto || !crypto.subtle) { setGateMsg('이 페이지는 https 환경에서만 열 수 있습니다.', 'warn'); return; }
-  const saved = sessionStorage.getItem(KEY_PW);
-  if (saved) {
-    try {
-      const env = await fetchEnvelope();
-      const payload = await decryptPayload(env, saved);
-      enterApp(payload, saved);
-      return;
-    } catch (e) { sessionStorage.removeItem(KEY_PW); }
+  if (profErr || !prof || !prof.is_active) {
+    await sb.auth.signOut();
+    setGateMsg('접근 권한이 없거나 퇴사 처리된 계정입니다.', 'warn');
+    return;
   }
-  setGateMsg('', '');
-}
 
-function enterApp(payload, pw) {
-  currentPayload = payload;
-  currentPassword = pw || null;
-  if (pw) { try { sessionStorage.setItem(KEY_PW, pw); } catch (e) {} }
-  applyMeta(payload);
-  processPayload(payload);
+  currentProfile = prof;
+  applyRoleUI(prof);
+
+  if (writeLog) {
+    sb.from('access_logs').insert({
+      login_id: prof.login_id,
+      name: prof.name,
+      dept: prof.dept || ''
+    }).then(() => {});
+  }
+
+  setGateMsg('채권 데이터를 불러오는 중입니다…', 'ok');
+  const { data: row, error: dataErr } = await sb
+    .from('dashboard_data')
+    .select('payload, updated_by, updated_at')
+    .eq('id', 1)
+    .maybeSingle();
+
   $('gate').hidden = true;
   $('app').hidden = false;
-  $('loadState').textContent = '';
+
+  if (dataErr || !row || !row.payload) {
+    if (prof.role === 'admin') {
+      toast('아직 등록된 데이터가 없습니다. 상단 [엑셀 업로드] 버튼으로 Data.xlsx 를 올려주세요.');
+    } else {
+      showLoadError('아직 관리자가 채권 데이터를 업로드하지 않았습니다.');
+    }
+    return;
+  }
+
+  currentPayload = row.payload;
+  applyMeta(currentPayload);
+  processPayload(currentPayload);
   maybeShowCaution();
 }
 
-function lockApp() {
-  try { sessionStorage.removeItem(KEY_PW); } catch (e) {}
+function applyRoleUI(prof) {
+  const badge = $('currentUserBadge');
+  badge.textContent = prof.name + (prof.dept ? ' · ' + prof.dept : '') + (prof.role === 'admin' ? ' (관리자)' : '');
+  badge.hidden = false;
+
+  const isAdmin = prof.role === 'admin';
+  document.querySelectorAll('.admin-only').forEach((el) => {
+    el.hidden = !isAdmin;
+  });
+}
+
+async function boot() {
+  if (!sb) {
+    setGateMsg('안내: 코드 상단에 Supabase URL/Key 를 입력하면 로그인 기능이 활성화됩니다.', 'ok');
+    return;
+  }
+  const { data } = await sb.auth.getSession();
+  if (data && data.session && data.session.user) {
+    await authorizeAndLoad(data.session.user, false);
+  }
+}
+
+async function logoutApp() {
+  $('menuList').classList.remove('on');
+  if (sb) await sb.auth.signOut();
   location.reload();
 }
+
+/* ---------------- 직원 계정 관리 (관리자 전용) ---------------- */
+async function openUserMgmtModal() {
+  $('menuList').classList.remove('on');
+  if (!sb || !currentProfile || currentProfile.role !== 'admin') return;
+  $('userMgmtModal').classList.add('on');
+  await loadUserList();
+}
+function closeUserMgmtModal() { $('userMgmtModal').classList.remove('on'); }
+
+async function loadUserList() {
+  const tb = $('userListBody');
+  tb.innerHTML = '<tr><td colspan="6" class="empty">목록을 불러오는 중…</td></tr>';
+  const { data, error } = await sb
+    .from('user_profiles')
+    .select('*')
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    tb.innerHTML = '<tr><td colspan="6" class="empty">목록 조회 실패: ' + esc(error.message) + '</td></tr>';
+    return;
+  }
+  if (!data || !data.length) {
+    tb.innerHTML = '<tr><td colspan="6" class="empty">등록된 계정이 없습니다.</td></tr>';
+    return;
+  }
+  tb.innerHTML = data.map((u) => {
+    const isMe = u.user_id === currentProfile.user_id;
+    const dt = u.created_at ? u.created_at.slice(0, 10) : '';
+    return '<tr>' +
+      '<td class="b">' + esc(u.login_id) + '</td>' +
+      '<td class="b">' + esc(u.name) + '</td>' +
+      '<td class="dim">' + esc(u.dept || '-') + '</td>' +
+      '<td>' + (u.role === 'admin' ? '<span class="chip blue">관리자</span>' : '<span class="chip">일반 열람자</span>') + '</td>' +
+      '<td class="dim num">' + esc(dt) + '</td>' +
+      '<td class="r">' +
+        (isMe
+          ? '<span class="dim" style="font-size:11.5px">현재 로그인</span>'
+          : '<button type="button" class="btn danger-sm" onclick="deleteEmployee(\'' + u.user_id + '\', \'' + esc(u.name) + '\')">퇴사 삭제</button>') +
+      '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+async function createEmployee(ev) {
+  ev.preventDefault();
+  if (!sb || !currentProfile || currentProfile.role !== 'admin') return;
+
+  const loginId = $('newUserId').value.trim().toLowerCase();
+  const pw = $('newUserPw').value.trim();
+  const name = $('newUserName').value.trim();
+  const dept = $('newUserDept').value.trim();
+  const role = $('newUserRole').value;
+
+  if (!/^[a-z0-9._-]+$/.test(loginId)) {
+    toast('아이디는 영문 소문자, 숫자, 밑줄(_)만 사용할 수 있습니다.');
+    return;
+  }
+  if (pw.length < 6) {
+    toast('비밀번호는 6자 이상으로 입력해 주세요.');
+    return;
+  }
+
+  const btn = $('btnCreateUser');
+  btn.disabled = true; btn.textContent = '발급 중…';
+
+  try {
+    // 현재 관리자 세션을 유지하기 위해 별도 임시 클라이언트로 회원 생성
+    const tempSb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    });
+    const { data, error } = await tempSb.auth.signUp({
+      email: toAuthEmail(loginId),
+      password: pw
+    });
+
+    if (error) {
+      toast('계정 생성 실패: ' + error.message);
+      return;
+    }
+    if (!data.user || (data.user.identities && data.user.identities.length === 0)) {
+      toast('이미 등록된 아이디입니다. 다른 아이디를 입력해 주세요.');
+      return;
+    }
+
+    const { error: profErr } = await sb.from('user_profiles').insert({
+      user_id: data.user.id,
+      login_id: loginId,
+      name: name,
+      dept: dept,
+      role: role,
+      is_active: true
+    });
+
+    if (profErr) {
+      toast('프로필 저장 실패: ' + profErr.message);
+      return;
+    }
+
+    $('newUserId').value = '';
+    $('newUserPw').value = '';
+    $('newUserName').value = '';
+    $('newUserDept').value = '';
+    $('newUserRole').value = 'user';
+    toast(name + '(' + loginId + ') 계정이 발급되었습니다.');
+    await loadUserList();
+  } catch (err) {
+    toast('오류 발생: ' + err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '계정 발급';
+  }
+}
+
+async function deleteEmployee(userId, name) {
+  if (!window.confirm(name + ' 님의 계정을 삭제하시겠습니까?\n삭제 즉시 채권 데이터 열람 권한이 차단됩니다.')) return;
+  const { error } = await sb.from('user_profiles').delete().eq('user_id', userId);
+  if (error) {
+    toast('삭제 실패: ' + error.message);
+    return;
+  }
+  toast(name + ' 님의 접근 권한이 즉시 삭제되었습니다.');
+  await loadUserList();
+}
+
+/* ---------------- 접속 기록 조회 (관리자 전용) ---------------- */
+async function openAccessLogsModal() {
+  $('menuList').classList.remove('on');
+  if (!sb || !currentProfile || currentProfile.role !== 'admin') return;
+  $('accessLogsModal').classList.add('on');
+  const tb = $('accessLogsBody');
+  tb.innerHTML = '<tr><td colspan="4" class="empty">기록을 불러오는 중…</td></tr>';
+
+  const { data, error } = await sb
+    .from('access_logs')
+    .select('*')
+    .order('accessed_at', { ascending: false })
+    .limit(100);
+
+  if (error || !data || !data.length) {
+    tb.innerHTML = '<tr><td colspan="4" class="empty">접속 기록이 없습니다.</td></tr>';
+    return;
+  }
+  tb.innerHTML = data.map((r) => {
+    const t = r.accessed_at ? new Date(r.accessed_at).toLocaleString('ko-KR') : '';
+    return '<tr>' +
+      '<td class="num dim">' + esc(t) + '</td>' +
+      '<td class="b">' + esc(r.login_id) + '</td>' +
+      '<td class="b">' + esc(r.name) + '</td>' +
+      '<td class="dim">' + esc(r.dept || '-') + '</td>' +
+    '</tr>';
+  }).join('');
+}
+function closeAccessLogsModal() { $('accessLogsModal').classList.remove('on'); }
 
 /* ---------------- meta / headers ---------------- */
 function monthFrom(dateStr) {
@@ -1105,7 +1285,7 @@ function applyMeta(p) {
     $('dataBaseDateDisplay').textContent = '데이터 기준일 ' + p.baseDate;
     $('dataBaseDateContainer').hidden = false;
   }
-  $('updateTimeDisplay').textContent = p.updated ? ('Data 갱신 ' + p.updated) : '서버 반영 후 새로고침하면 갱신됩니다';
+  $('updateTimeDisplay').textContent = p.updated ? ('Data 갱신 ' + p.updated) : '';
   updateDynamicHeaders();
 }
 
@@ -1140,7 +1320,7 @@ function processPayload(p) {
   processData(payloadToRows(p));
 }
 
-/* ---------------- excel import ---------------- */
+/* ---------------- excel import & cloud sync ---------------- */
 function cellText(ws, addr) {
   const c = ws[addr];
   if (!c) return '';
@@ -1213,11 +1393,12 @@ function payloadFromWorkbook(wb) {
     rows: rows
   };
 }
-function handleExcelUpload(event) {
+
+async function handleExcelUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = function (e) {
+  reader.onload = async function (e) {
     try {
       const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
       const payload = payloadFromWorkbook(wb);
@@ -1227,7 +1408,22 @@ function handleExcelUpload(event) {
       processPayload(payload);
       $('gate').hidden = true;
       $('app').hidden = false;
-      toast('엑셀 데이터를 화면에 반영했습니다. (배포하려면 [관리 → 암호화 데이터 파일 생성])');
+
+      if (sb && currentProfile && currentProfile.role === 'admin') {
+        const { error } = await sb.from('dashboard_data').upsert({
+          id: 1,
+          payload: payload,
+          updated_by: currentProfile.name + '(' + currentProfile.login_id + ')',
+          updated_at: new Date().toISOString()
+        });
+        if (error) {
+          toast('화면 반영 완료 (서버 저장 오류: ' + error.message + ')');
+        } else {
+          toast('엑셀 데이터가 서버에 즉시 반영되었습니다. 전 직원이 새 데이터를 볼 수 있습니다.');
+        }
+      } else {
+        toast('엑셀 데이터를 임시 화면에 반영했습니다.');
+      }
       maybeShowCaution();
     } catch (err) {
       console.error(err);
@@ -1289,7 +1485,7 @@ function processData(jsonRows) {
     let month1 = parseNum(row.O);
     let month2 = parseNum(row.P);
     let longterm = parseNum(row.Q);
-    let unshipped = parseNum(row.M);   // M열: 60일 이상 출고 후 매출 미확정 금액
+    let unshipped = parseNum(row.M);
     let caution = /주의/.test(String(row.S == null ? '' : row.S));
 
     if (prevDebit === 0 && prevCredit === 0 && prev === 0 && shipped === 0 && collected === 0 && current === 0 && longterm === 0 && unshipped === 0) continue;
@@ -1306,11 +1502,7 @@ function processData(jsonRows) {
     recordsById[record._id] = record;
 
     if (record.caution && !isUncollectible) cautionClients.push(record);
-
-    if (isUncollectible) {
-      uncollectibleClients.push(record);
-      continue;
-    }
+    if (isUncollectible) { uncollectibleClients.push(record); continue; }
 
     rawData.push(record);
     if (longterm > 0) longTermClients.push(record);
@@ -1352,7 +1544,7 @@ function processData(jsonRows) {
 }
 
 function showLoadError(msg) {
-  $('loadState').textContent = '데이터 오류';
+  $('loadState').textContent = '데이터 안내';
   $('deptTableBody').innerHTML = '<tr><td colspan="6" class="empty">' + esc(msg) + '</td></tr>';
   toast(msg);
 }
@@ -1366,7 +1558,6 @@ function updateDashboardUI() {
     totalCollected += d.collected; totalCurrent += d.current; totalLongTerm += d.longterm;
   });
   const totalUncollectible = uncollectibleClients.reduce((s, c) => s + c.current, 0);
-  const totalUnshipped = unshippedClients.reduce((s, c) => s + c.unshipped, 0);
 
   $('valPrev').textContent = formatMil(totalPrev);
   $('valShippedI').textContent = formatMil(totalShippedI);
@@ -1375,7 +1566,6 @@ function updateDashboardUI() {
   $('valCurrent').textContent = formatMil(totalCurrent);
   $('valLongterm').textContent = formatKRW(totalLongTerm);
   $('valUncollectible').textContent = formatKRW(totalUncollectible);
-  const unshippedEl = $('valUnshipped'); if (unshippedEl) unshippedEl.textContent = formatKRW(totalUnshipped);
 
   const delta = totalCurrent - totalPrev;
   $('valDelta').textContent = (delta > 0 ? '+' : '') + formatKRW(delta) + '원';
@@ -1491,10 +1681,7 @@ function openClientDetailModal(recordId) {
   const statusBadges = [];
   if (c.caution) {
     statusBadges.push(
-      '<span class="cd-badge caution">' +
-        '<i class="cd-ico">!</i>' +
-        '<span>주의 거래처</span>' +
-      '</span>'
+      '<span class="cd-badge caution"><i class="cd-ico">!</i><span>주의 거래처</span></span>'
     );
   }
   if (c.unshipped > 0) {
@@ -1514,8 +1701,7 @@ function openClientDetailModal(recordId) {
     );
   }
 
-  const body = $('clientDetailModalBody');
-  body.innerHTML =
+  $('clientDetailModalBody').innerHTML =
     '<div class="cd-top">' +
       '<div class="cd-title-row">' +
         '<div class="cd-name-wrap">' +
@@ -1547,82 +1733,42 @@ function openClientDetailModal(recordId) {
     '<div class="cd-sec">' +
       '<div class="cd-sec-t">전월 마감 및 당월 정산 내역</div>' +
       '<div class="cd-grid">' +
-        '<div class="cd-item">' +
-          '<span class="cd-item-l">전월 마감 차변</span>' +
-          '<span class="cd-item-v num">' + formatKRW(c.prevDebit) + '원</span>' +
-        '</div>' +
-        '<div class="cd-item">' +
-          '<span class="cd-item-l">전월 마감 대변</span>' +
-          '<span class="cd-item-v num">' + formatKRW(c.prevCredit) + '원</span>' +
-        '</div>' +
-        '<div class="cd-item emph">' +
-          '<span class="cd-item-l">전월 마감 미수</span>' +
-          '<span class="cd-item-v num">' + formatKRW(c.prev) + '원</span>' +
-        '</div>' +
-        '<div class="cd-item">' +
-          '<span class="cd-item-l">' + esc(dynamicHeaders.shippedI) + '</span>' +
-          '<span class="cd-item-v num">' + formatKRW(c.shipped_i) + '원</span>' +
-        '</div>' +
-        '<div class="cd-item">' +
-          '<span class="cd-item-l">' + esc(dynamicHeaders.shippedJ) + '</span>' +
-          '<span class="cd-item-v num">' + formatKRW(c.shipped_j) + '원</span>' +
-        '</div>' +
-        '<div class="cd-item">' +
-          '<span class="cd-item-l">당월 수금액</span>' +
-          '<span class="cd-item-v num">' + formatKRW(c.collected) + '원</span>' +
-        '</div>' +
-        '<div class="cd-item emph">' +
-          '<span class="cd-item-l">현 기준 잔액</span>' +
-          '<span class="cd-item-v num">' + formatKRW(c.current) + '원</span>' +
-        '</div>' +
-        '<div class="cd-item' + (c.unshipped > 0 ? ' blue' : '') + '">' +
-          '<span class="cd-item-l">60일 이상 매출 미확정 출고금액</span>' +
-          '<span class="cd-item-v num">' + formatKRW(c.unshipped) + '원</span>' +
-        '</div>' +
+        '<div class="cd-item"><span class="cd-item-l">전월 마감 차변</span><span class="cd-item-v num">' + formatKRW(c.prevDebit) + '원</span></div>' +
+        '<div class="cd-item"><span class="cd-item-l">전월 마감 대변</span><span class="cd-item-v num">' + formatKRW(c.prevCredit) + '원</span></div>' +
+        '<div class="cd-item emph"><span class="cd-item-l">전월 마감 미수</span><span class="cd-item-v num">' + formatKRW(c.prev) + '원</span></div>' +
+        '<div class="cd-item"><span class="cd-item-l">' + esc(dynamicHeaders.shippedI) + '</span><span class="cd-item-v num">' + formatKRW(c.shipped_i) + '원</span></div>' +
+        '<div class="cd-item"><span class="cd-item-l">' + esc(dynamicHeaders.shippedJ) + '</span><span class="cd-item-v num">' + formatKRW(c.shipped_j) + '원</span></div>' +
+        '<div class="cd-item"><span class="cd-item-l">당월 수금액</span><span class="cd-item-v num">' + formatKRW(c.collected) + '원</span></div>' +
+        '<div class="cd-item emph"><span class="cd-item-l">현 기준 잔액</span><span class="cd-item-v num">' + formatKRW(c.current) + '원</span></div>' +
+        '<div class="cd-item' + (c.unshipped > 0 ? ' blue' : '') + '"><span class="cd-item-l">60일 이상 매출 미확정 출고금액</span><span class="cd-item-v num">' + formatKRW(c.unshipped) + '원</span></div>' +
       '</div>' +
     '</div>' +
 
     '<div class="cd-sec" style="padding-bottom:16px">' +
       '<div class="cd-sec-t">월별 미수 발생 현황</div>' +
       '<div class="cd-aging">' +
-        '<div class="cd-acell">' +
-          '<div class="cd-alb">' + esc(dynamicHeaders.m0) + '</div>' +
-          '<div class="cd-av num">' + formatKRW(c.month0) + '원</div>' +
-        '</div>' +
-        '<div class="cd-acell">' +
-          '<div class="cd-alb">' + esc(dynamicHeaders.m1) + '</div>' +
-          '<div class="cd-av num">' + formatKRW(c.month1) + '원</div>' +
-        '</div>' +
-        '<div class="cd-acell">' +
-          '<div class="cd-alb">' + esc(dynamicHeaders.m2) + '</div>' +
-          '<div class="cd-av num">' + formatKRW(c.month2) + '원</div>' +
-        '</div>' +
-        '<div class="cd-acell' + (c.longterm > 0 ? ' red' : '') + '">' +
-          '<div class="cd-alb">' + esc(dynamicHeaders.lt) + '</div>' +
-          '<div class="cd-av num">' + formatKRW(c.longterm) + '원</div>' +
-        '</div>' +
+        '<div class="cd-acell"><div class="cd-alb">' + esc(dynamicHeaders.m0) + '</div><div class="cd-av num">' + formatKRW(c.month0) + '원</div></div>' +
+        '<div class="cd-acell"><div class="cd-alb">' + esc(dynamicHeaders.m1) + '</div><div class="cd-av num">' + formatKRW(c.month1) + '원</div></div>' +
+        '<div class="cd-acell"><div class="cd-alb">' + esc(dynamicHeaders.m2) + '</div><div class="cd-av num">' + formatKRW(c.month2) + '원</div></div>' +
+        '<div class="cd-acell' + (c.longterm > 0 ? ' red' : '') + '"><div class="cd-alb">' + esc(dynamicHeaders.lt) + '</div><div class="cd-av num">' + formatKRW(c.longterm) + '원</div></div>' +
       '</div>' +
     '</div>';
 
   $('clientDetailModal').classList.add('on');
 }
-function closeClientDetailModal() {
-  $('clientDetailModal').classList.remove('on');
-}
+function closeClientDetailModal() { $('clientDetailModal').classList.remove('on'); }
 
 /* ---------------- modal helpers ---------------- */
 function openModal() { renderLongTermTable(); $('longTermModal').classList.add('on'); }
 function closeModal() { $('longTermModal').classList.remove('on'); }
 function openUncollectibleModal() { renderUncollectibleTable(); $('uncollectibleModal').classList.add('on'); }
 function closeUncollectibleModal() { $('uncollectibleModal').classList.remove('on'); }
-
-/* ================= 주의 거래처 (S열 "주의") ================= */
 function openCautionModal() { renderCautionTable(); $('cautionModal').classList.add('on'); }
 function closeCautionModal() { $('cautionModal').classList.remove('on'); }
-
-/* ============ 60일 이상 미확정 출고 (M열 > 0) ============ */
 function openUnshippedModal() { renderUnshippedTable(); $('unshippedModal').classList.add('on'); }
 function closeUnshippedModal() { $('unshippedModal').classList.remove('on'); }
+function closeSearchModal() { $('searchModal').classList.remove('on'); }
+function closeDeptModal() { $('deptModal').classList.remove('on'); }
 
 function renderUnshippedBanner() {
   const b = $('unshippedBanner');
@@ -1634,7 +1780,6 @@ function renderUnshippedBanner() {
   $('unshippedAmt').textContent = formatKRW(amt) + '원';
 }
 
-let unshippedSortColumn = 'unshipped'; let unshippedSortAsc = false;
 function sortUnshippedTable(col) {
   if (unshippedSortColumn === col) unshippedSortAsc = !unshippedSortAsc;
   else { unshippedSortColumn = col; unshippedSortAsc = (col === 'client' || col === 'manager' || col === 'dept'); }
@@ -1649,7 +1794,7 @@ function renderUnshippedTable() {
     return unshippedSortAsc ? va - vb : vb - va;
   });
   tb.innerHTML = sorted.map((c) =>
-    '<tr class="clickable" onclick="openClientDetailModal(' + c._id + ')" title="클릭하여 거래처 세부내용 보기">' +
+    '<tr class="clickable" onclick="openClientDetailModal(' + c._id + ')">' +
     '<td class="dim">' + esc(c.dept) + '</td>' +
     '<td class="b">' + esc(c.manager) + '</td>' +
     '<td class="b">' + clientCell(c) + '</td>' +
@@ -1663,7 +1808,6 @@ function renderUnshippedTable() {
   paintIcons(['UNS'], unshippedSortColumn, unshippedSortAsc, ['dept', 'manager', 'client', 'shipped', 'collected', 'unshipped', 'current']);
 }
 
-/* 기안서 첨부용 — 미확정 출고 거래처 명단만 CSV 로 저장 */
 function unshippedCsv() {
   $('menuList').classList.remove('on');
   if (!unshippedClients.length) { toast('60일 이상 미확정 출고 거래처가 없습니다.'); return; }
@@ -1675,15 +1819,11 @@ function unshippedCsv() {
   downloadBlob('\ufeff' + lines.join('\r\n'), '미확정출고_' + (currentPayload && currentPayload.baseDate ? currentPayload.baseDate : 'export') + '.csv', 'text/csv;charset=utf-8');
 }
 
-/* 로그인 직후 1회 자동 표시 — 같은 데이터 기준·세션에서는 다시 띄우지 않음 */
 function maybeShowCaution() {
   if (!cautionClients.length) return;
   const p = currentPayload || {};
   const key = 'caution_seen_' + (p.baseDate || '') + '_' + (p.updated || '');
-  let seen = null;
-  try { seen = sessionStorage.getItem(key); } catch (e) {}
-  if (seen) return;
-  try { sessionStorage.setItem(key, '1'); } catch (e) {}
+  try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
   setTimeout(() => openCautionModal(), 250);
 }
 
@@ -1711,7 +1851,7 @@ function renderCautionTable() {
     return cautionSortAsc ? va - vb : vb - va;
   });
   tb.innerHTML = sorted.map((c) =>
-    '<tr class="clickable" onclick="openClientDetailModal(' + c._id + ')" title="클릭하여 거래처 세부내용 보기">' +
+    '<tr class="clickable" onclick="openClientDetailModal(' + c._id + ')">' +
     '<td class="dim">' + esc(c.dept) + '</td>' +
     '<td class="b">' + esc(c.manager) + '</td>' +
     '<td class="b">' + clientCell(c) + '</td>' +
@@ -1726,7 +1866,6 @@ function renderCautionTable() {
   paintIcons(['CAU'], cautionSortColumn, cautionSortAsc, ['dept', 'manager', 'client', 'month0', 'month1', 'month2', 'longterm', 'current']);
 }
 
-/* 품의서 첨부용 — 주의 거래처 명단만 CSV 로 저장 */
 function cautionCsv() {
   $('menuList').classList.remove('on');
   if (!cautionClients.length) { toast('주의 표기된 거래처가 없습니다.'); return; }
@@ -1737,32 +1876,26 @@ function cautionCsv() {
   ));
   downloadBlob('\ufeff' + lines.join('\r\n'), '주의거래처_' + (currentPayload && currentPayload.baseDate ? currentPayload.baseDate : 'export') + '.csv', 'text/csv;charset=utf-8');
 }
-function closeSearchModal() { $('searchModal').classList.remove('on'); }
-function closeDeptModal() { $('deptModal').classList.remove('on'); }
 
-/* 모든 모달: 배경 클릭 / ESC 닫기 */
 document.addEventListener('click', (e) => {
   if (e.target.classList && e.target.classList.contains('modal')) {
-    if (e.target.id === 'clientDetailModal') {
-      closeClientDetailModal();
-    } else {
-      document.querySelectorAll('.modal.on').forEach((m) => m.classList.remove('on'));
-    }
+    if (e.target.id === 'clientDetailModal') closeClientDetailModal();
+    else document.querySelectorAll('.modal.on').forEach((m) => m.classList.remove('on'));
   }
   const tip = e.target.closest ? e.target.closest('.info') : null;
   document.querySelectorAll('.tip.on').forEach((t) => { if (!tip || t !== tip.parentElement.querySelector('.tip')) t.classList.remove('on'); });
+  if (!e.target.closest || !e.target.closest('.menu')) $('menuList').classList.remove('on');
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if ($('clientDetailModal') && $('clientDetailModal').classList.contains('on')) {
-      closeClientDetailModal();
-      return;
-    }
+    if ($('clientDetailModal') && $('clientDetailModal').classList.contains('on')) { closeClientDetailModal(); return; }
     document.querySelectorAll('.modal.on').forEach((m) => m.classList.remove('on'));
     document.querySelectorAll('.tip.on').forEach((t) => t.classList.remove('on'));
     $('menuList').classList.remove('on');
   }
-  if (e.key === '/' && document.activeElement !== $('clientSearchInput')) { e.preventDefault(); $('clientSearchInput').focus(); }
+  if (e.key === '/' && document.activeElement !== $('clientSearchInput') && !$('app').hidden) {
+    e.preventDefault(); $('clientSearchInput').focus();
+  }
 });
 function toggleTip(ev) {
   ev.stopPropagation();
@@ -1774,7 +1907,7 @@ function toggleTip(ev) {
   if (!wasOn) tip.classList.add('on');
 }
 
-/* ---------------- sort icons ---------------- */
+/* ---------------- sort icons & tables ---------------- */
 function paintIcons(prefixes, activeCol, asc, names) {
   names.forEach((n) => {
     prefixes.forEach((p) => {
@@ -1787,7 +1920,6 @@ function paintIcons(prefixes, activeCol, asc, names) {
   });
 }
 
-/* ---------------- long-term ---------------- */
 function sortLongTermTable(col) {
   if (longTermSortColumn === col) longTermSortAsc = !longTermSortAsc;
   else { longTermSortColumn = col; longTermSortAsc = (col === 'client' || col === 'manager' || col === 'dept'); }
@@ -1802,23 +1934,16 @@ function renderLongTermTable() {
     return longTermSortAsc ? va - vb : vb - va;
   });
   tb.innerHTML = sorted.map((c) =>
-    '<tr class="clickable" onclick="openClientDetailModal(' + c._id + ')" title="클릭하여 거래처 세부내용 보기">' +
-    '<td class="dim">' + esc(c.dept) + '</td>' +
-    '<td class="b">' + esc(c.manager) + '</td>' +
-    '<td class="b">' + clientCell(c) + '</td>' +
-    '<td class="r num dim">' + formatKRW(c.prev) + '</td>' +
-    '<td class="r num b">' + formatKRW(c.current) + '</td>' +
-    '<td class="r num dim">' + formatKRW(c.month0) + '</td>' +
-    '<td class="r num dim">' + formatKRW(c.month1) + '</td>' +
-    '<td class="r num dim">' + formatKRW(c.month2) + '</td>' +
-    '<td class="r num red b">' + formatKRW(c.longterm) + '</td>' +
-    '</tr>'
+    '<tr class="clickable" onclick="openClientDetailModal(' + c._id + ')">' +
+    '<td class="dim">' + esc(c.dept) + '</td><td class="b">' + esc(c.manager) + '</td><td class="b">' + clientCell(c) + '</td>' +
+    '<td class="r num dim">' + formatKRW(c.prev) + '</td><td class="r num b">' + formatKRW(c.current) + '</td>' +
+    '<td class="r num dim">' + formatKRW(c.month0) + '</td><td class="r num dim">' + formatKRW(c.month1) + '</td>' +
+    '<td class="r num dim">' + formatKRW(c.month2) + '</td><td class="r num red b">' + formatKRW(c.longterm) + '</td></tr>'
   ).join('');
   if (!sorted.length) tb.innerHTML = '<tr><td colspan="9" class="empty">장기 미매출 처리된 거래처가 없습니다.</td></tr>';
   paintIcons(['LT'], longTermSortColumn, longTermSortAsc, ['dept', 'manager', 'client', 'prev', 'current', 'month0', 'month1', 'month2', 'longterm']);
 }
 
-/* ---------------- uncollectible ---------------- */
 function sortUncollectibleTable(col) {
   if (uncollectibleSortColumn === col) uncollectibleSortAsc = !uncollectibleSortAsc;
   else { uncollectibleSortColumn = col; uncollectibleSortAsc = (col === 'client' || col === 'manager' || col === 'dept'); }
@@ -1833,23 +1958,16 @@ function renderUncollectibleTable() {
     return uncollectibleSortAsc ? va - vb : vb - va;
   });
   tb.innerHTML = sorted.map((c) =>
-    '<tr class="clickable" onclick="openClientDetailModal(' + c._id + ')" title="클릭하여 거래처 세부내용 보기">' +
-    '<td class="dim">' + esc(c.dept) + '</td>' +
-    '<td class="b">' + esc(c.manager) + '</td>' +
-    '<td class="b">' + clientCell(c) + '</td>' +
-    '<td class="r num dim">' + formatKRW(c.prev) + '</td>' +
-    '<td class="r num b">' + formatKRW(c.current) + '</td>' +
-    '<td class="r num dim">' + formatKRW(c.month0) + '</td>' +
-    '<td class="r num dim">' + formatKRW(c.month1) + '</td>' +
-    '<td class="r num dim">' + formatKRW(c.month2) + '</td>' +
-    '<td class="r num muted b">' + formatKRW(c.longterm) + '</td>' +
-    '</tr>'
+    '<tr class="clickable" onclick="openClientDetailModal(' + c._id + ')">' +
+    '<td class="dim">' + esc(c.dept) + '</td><td class="b">' + esc(c.manager) + '</td><td class="b">' + clientCell(c) + '</td>' +
+    '<td class="r num dim">' + formatKRW(c.prev) + '</td><td class="r num b">' + formatKRW(c.current) + '</td>' +
+    '<td class="r num dim">' + formatKRW(c.month0) + '</td><td class="r num dim">' + formatKRW(c.month1) + '</td>' +
+    '<td class="r num dim">' + formatKRW(c.month2) + '</td><td class="r num muted b">' + formatKRW(c.longterm) + '</td></tr>'
   ).join('');
   if (!sorted.length) tb.innerHTML = '<tr><td colspan="9" class="empty">등록된 회수 불능 채권 거래처가 없습니다.</td></tr>';
   paintIcons(['UC'], uncollectibleSortColumn, uncollectibleSortAsc, ['dept', 'manager', 'client', 'prev', 'current', 'month0', 'month1', 'month2', 'longterm']);
 }
 
-/* ---------------- dept detail ---------------- */
 function openDeptModal(deptName) {
   activeDeptName = deptName;
   $('deptModalTitle').textContent = '[' + deptName + '] 상세 거래처 명단 · 원 단위 (거래처 클릭 시 세부요약)';
@@ -1864,19 +1982,12 @@ function renderDeptDetails() {
     return deptSortAsc ? va - vb : vb - va;
   });
   tb.innerHTML = filtered.map((c) =>
-    '<tr class="clickable" onclick="openClientDetailModal(' + c._id + ')" title="클릭하여 거래처 세부내용 보기">' +
-    '<td class="dim">' + esc(c.dept) + '</td>' +
-    '<td class="b">' + esc(c.manager) + '</td>' +
-    '<td class="b">' + clientCell(c) + '</td>' +
-    '<td class="r num dim">' + formatKRW(c.prev) + '</td>' +
-    '<td class="r num dim">' + formatKRW(c.shipped) + '</td>' +
-    '<td class="r num dim">' + formatKRW(c.collected) + '</td>' +
-    '<td class="r num b">' + formatKRW(c.current) + '</td>' +
-    '<td class="r num dim">' + formatKRW(c.month0) + '</td>' +
-    '<td class="r num dim">' + formatKRW(c.month1) + '</td>' +
-    '<td class="r num dim">' + formatKRW(c.month2) + '</td>' +
-    '<td class="r num ' + (c.longterm > 0 ? 'red b' : 'dim') + '">' + formatKRW(c.longterm) + '</td>' +
-    '</tr>'
+    '<tr class="clickable" onclick="openClientDetailModal(' + c._id + ')">' +
+    '<td class="dim">' + esc(c.dept) + '</td><td class="b">' + esc(c.manager) + '</td><td class="b">' + clientCell(c) + '</td>' +
+    '<td class="r num dim">' + formatKRW(c.prev) + '</td><td class="r num dim">' + formatKRW(c.shipped) + '</td>' +
+    '<td class="r num dim">' + formatKRW(c.collected) + '</td><td class="r num b">' + formatKRW(c.current) + '</td>' +
+    '<td class="r num dim">' + formatKRW(c.month0) + '</td><td class="r num dim">' + formatKRW(c.month1) + '</td>' +
+    '<td class="r num dim">' + formatKRW(c.month2) + '</td><td class="r num ' + (c.longterm > 0 ? 'red b' : 'dim') + '">' + formatKRW(c.longterm) + '</td></tr>'
   ).join('');
   if (!filtered.length) tb.innerHTML = '<tr><td colspan="11" class="empty">해당 부서에 표시할 거래처가 없습니다.</td></tr>';
   paintIcons(['Dept'], deptSortColumn, deptSortAsc, ['dept', 'manager', 'client', 'prev', 'shipped', 'collected', 'current', 'month0', 'month1', 'month2', 'longterm']);
@@ -1887,7 +1998,6 @@ function sortDeptDetailTable(col) {
   renderDeptDetails();
 }
 
-/* ---------------- manager ---------------- */
 function renderManagerTable() {
   const tb = $('managerTableBody');
   const entries = Object.entries(managerData);
@@ -1921,7 +2031,6 @@ function sortManagerTable(col) {
   renderManagerTable();
 }
 
-/* ---------------- client detail ---------------- */
 function renderClientDetails(managerName, rowElement) {
   if (managerName) activeManagerName = managerName;
   if (rowElement) {
@@ -1938,7 +2047,7 @@ function renderClientDetails(managerName, rowElement) {
     return clientSortAsc ? va - vb : vb - va;
   });
   $('clientTableBody').innerHTML = sorted.map((c) =>
-    '<tr class="clickable" onclick="openClientDetailModal(' + c._id + ')" title="클릭하여 거래처 세부내용 보기">' +
+    '<tr class="clickable" onclick="openClientDetailModal(' + c._id + ')">' +
     '<td class="b">' + clientCell(c) + '</td>' +
     '<td class="r num dim">' + formatKRW(c.prev) + '</td>' +
     '<td class="r num dim">' + formatKRW(c.shipped) + '</td>' +
@@ -1947,8 +2056,7 @@ function renderClientDetails(managerName, rowElement) {
     '<td class="r num dim">' + formatKRW(c.month0) + '</td>' +
     '<td class="r num dim">' + formatKRW(c.month1) + '</td>' +
     '<td class="r num dim">' + formatKRW(c.month2) + '</td>' +
-    '<td class="r num ' + (c.longterm > 0 ? 'red b' : 'dim') + '">' + formatKRW(c.longterm) + '</td>' +
-    '</tr>'
+    '<td class="r num ' + (c.longterm > 0 ? 'red b' : 'dim') + '">' + formatKRW(c.longterm) + '</td></tr>'
   ).join('');
   paintIcons([''], clientSortColumn, clientSortAsc, ['client', 'prev', 'shipped', 'collected', 'current', 'month0', 'month1', 'month2', 'longterm']);
 }
@@ -1958,7 +2066,6 @@ function sortClientTable(col) {
   if (activeManagerName) renderClientDetails(null, null);
 }
 
-/* ---------------- search ---------------- */
 function handleSearch(ev) { if (ev.key === 'Enter') searchClient(); }
 function searchClient() {
   const q = $('clientSearchInput').value.trim().toLowerCase();
@@ -1975,14 +2082,10 @@ function searchClient() {
       '<th class="r">전월미수</th><th class="r">출고처리</th><th class="r">당월수금</th><th class="r">현잔액</th><th class="r"><span class="dyn-lt">장기미수</span></th>' +
       '</tr></thead><tbody>' +
       results.map((r) =>
-        '<tr class="clickable" onclick="openClientDetailModal(' + r._id + ')" title="클릭하여 거래처 세부내용 보기">' +
-        '<td class="b">' + clientCell(r) + '</td>' +
-        '<td class="dim">' + esc(r.dept) + '</td>' +
-        '<td class="muted">' + esc(r.manager) + '</td>' +
-        '<td class="r num dim">' + formatKRW(r.prev) + '</td>' +
-        '<td class="r num dim">' + formatKRW(r.shipped) + '</td>' +
-        '<td class="r num">' + formatKRW(r.collected) + '</td>' +
-        '<td class="r num b">' + formatKRW(r.current) + '</td>' +
+        '<tr class="clickable" onclick="openClientDetailModal(' + r._id + ')">' +
+        '<td class="b">' + clientCell(r) + '</td><td class="dim">' + esc(r.dept) + '</td><td class="muted">' + esc(r.manager) + '</td>' +
+        '<td class="r num dim">' + formatKRW(r.prev) + '</td><td class="r num dim">' + formatKRW(r.shipped) + '</td>' +
+        '<td class="r num">' + formatKRW(r.collected) + '</td><td class="r num b">' + formatKRW(r.current) + '</td>' +
         '<td class="r num ' + (r.longterm > 0 ? 'red b' : 'dim') + '">' + formatKRW(r.longterm) + '</td></tr>'
       ).join('') +
       '</tbody></table></div>';
@@ -1991,12 +2094,7 @@ function searchClient() {
   $('searchModal').classList.add('on');
 }
 
-/* ---------------- admin menu ---------------- */
 function toggleMenu(ev) { ev.stopPropagation(); $('menuList').classList.toggle('on'); }
-document.addEventListener('click', (e) => {
-  if (!e.target.closest || !e.target.closest('.menu')) $('menuList').classList.remove('on');
-});
-
 function downloadBlob(content, filename, type) {
   const blob = new Blob([content], { type: type || 'application/octet-stream' });
   const a = document.createElement('a');
@@ -2005,145 +2103,6 @@ function downloadBlob(content, filename, type) {
   document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
-
-async function exportEncrypted() {
-  $('menuList').classList.remove('on');
-  if (!currentPayload) { toast('데이터가 없습니다. 먼저 엑셀을 업로드해 주세요.'); return; }
-  if (!currentPassword) {
-    const pw = window.prompt('이 데이터를 잠글 비밀번호를 입력하세요.\n(같은 비밀번호를 대시보드 로그인에 사용합니다)');
-    if (!pw) return;
-    currentPassword = pw;
-  }
-  try {
-    const env = await encryptPayload(currentPayload, currentPassword);
-    downloadBlob(JSON.stringify(env), 'data.enc', 'application/json');
-    toast('data.enc 를 내려받았습니다. index.html 과 같은 위치에 올려주세요.');
-  } catch (e) { toast('암호화 실패: ' + e.message); }
-}
-
-/* ================= 비밀번호 변경 (관리자 인증 필요) ================= */
-let askState = null;
-let adminFail = 0;
-
-function setAskMsg(msg, kind) {
-  const el = $('askMsg');
-  el.textContent = msg || '';
-  el.className = 'gate-msg' + (kind ? ' ' + kind : '');
-}
-function askPassword(opts) {
-  return new Promise((resolve) => {
-    askState = { resolve: resolve, opts: opts || {} };
-    $('askTitle').textContent = (opts && opts.title) || '비밀번호 입력';
-    $('askDesc').innerHTML = (opts && opts.desc) || '';
-    const inp = $('askInput');
-    inp.value = ''; inp.type = 'password';
-    inp.placeholder = (opts && opts.placeholder) || '비밀번호 입력';
-    $('askEye').textContent = '보기';
-    setAskMsg('', '');
-    $('askModal').classList.add('on');
-    setTimeout(() => inp.focus(), 60);
-  });
-}
-function closeAsk() { $('askModal').classList.remove('on'); }
-function askCancel() { const st = askState; askState = null; closeAsk(); if (st) st.resolve(null); }
-function toggleAskView() {
-  const el = $('askInput');
-  const show = el.type === 'password';
-  el.type = show ? 'text' : 'password';
-  $('askEye').textContent = show ? '숨기기' : '보기';
-  el.focus();
-}
-async function askOk() {
-  const st = askState;
-  if (!st) return;
-  const v = $('askInput').value.trim();
-  if (!v) { setAskMsg('입력해 주세요.'); return; }
-  const kw = koreanModeWarning(v);
-  if (kw) { setAskMsg(kw, 'warn'); return; }
-  if (st.opts.validate) {
-    const btn = $('askOk');
-    btn.disabled = true; btn.textContent = '확인 중…';
-    let r;
-    try { r = await st.opts.validate(v); }
-    catch (e) { r = { ok: false, msg: '확인 중 오류가 발생했습니다.' }; }
-    btn.disabled = false; btn.textContent = '확인';
-    if (r && r.ok === false) {
-      setAskMsg(r.msg || '값이 올바르지 않습니다.', 'warn');
-      $('askInput').value = ''; $('askInput').focus();
-      return;
-    }
-  }
-  askState = null; closeAsk(); st.resolve(v);
-}
-function showSnippet(snippet) { $('snipBox').value = snippet; $('snippetModal').classList.add('on'); }
-function closeSnippet() { $('snippetModal').classList.remove('on'); }
-async function copySnippet() {
-  const ta = $('snipBox');
-  try { await navigator.clipboard.writeText(ta.value); toast('복사했습니다. index.html 에 붙여넣으세요.'); }
-  catch (e) {
-    ta.removeAttribute('readonly'); ta.select();
-    if (document.execCommand) document.execCommand('copy');
-    ta.setAttribute('readonly', 'readonly');
-    toast('복사했습니다. index.html 에 붙여넣으세요.');
-  }
-}
-
-async function changePassword() {
-  $('menuList').classList.remove('on');
-  if (!currentPayload) { toast('데이터가 없습니다. 먼저 엑셀을 업로드해 주세요.'); return; }
-  if (!window.crypto || !crypto.subtle) { toast('이 페이지는 https 환경에서만 열 수 있습니다.'); return; }
-
-  const adminPw = await askPassword({
-    title: '관리자 인증',
-    desc: '비밀번호를 변경하려면 <b>관리자 비밀번호</b>가 필요합니다.<br>관리자만 이 작업을 진행할 수 있습니다.',
-    placeholder: '관리자 비밀번호',
-    validate: async (v) => {
-      if (adminFail >= 5) return { ok: false, msg: '관리자 인증에 5회 실패했습니다. 새로고침 후 다시 시도해 주세요.' };
-      const ok = await verifyAdmin(v);
-      if (!ok) {
-        adminFail++;
-        return { ok: false, msg: '관리자 비밀번호가 올바르지 않습니다.' + (adminFail >= 3 ? '  ' + (5 - adminFail) + '회 더 틀리면 잠깁니다.' : '') };
-      }
-      adminFail = 0;
-      return { ok: true };
-    }
-  });
-  if (adminPw === null) return;
-
-  const pw1 = await askPassword({
-    title: '새 비밀번호 설정',
-    desc: '대시보드 접속에 사용할 <b>새 비밀번호</b>를 입력하세요.<br>(4자 이상 · 영문/숫자 조합 권장, 12자 이상이면 더 안전합니다)',
-    placeholder: '새 비밀번호',
-    validate: async (v) => (v.length < 4 ? { ok: false, msg: '비밀번호는 4자 이상이어야 합니다.' } : { ok: true })
-  });
-  if (pw1 === null) return;
-
-  const pw2 = await askPassword({
-    title: '새 비밀번호 확인',
-    desc: '같은 비밀번호를 한 번 더 입력해 주세요.',
-    placeholder: '새 비밀번호 확인',
-    validate: async (v) => (v !== pw1 ? { ok: false, msg: '두 비밀번호가 일치하지 않습니다.' } : { ok: true })
-  });
-  if (pw2 === null) return;
-
-  const btn = $('askOk');
-  try {
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const bits = await pbkdf2Bits(pw1, salt, AUTH.iter, 32);
-    const snippet = 'const AUTH = { salt: "' + bufToB64(salt) + '", iter: ' + AUTH.iter + ', hash: "' + bufToB64(bits) + '" };';
-    const env = await encryptPayload(currentPayload, pw1);
-    downloadBlob(JSON.stringify(env), 'data.enc', 'application/json');
-    currentPassword = pw1;
-    try { sessionStorage.setItem(KEY_PW, pw1); } catch (e) {}
-    showSnippet(snippet);
-    toast('새 data.enc 를 내려받았습니다. 설정값을 index.html 에 반영해 주세요.');
-  } catch (e) {
-    toast('변경 실패: ' + e.message);
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '확인'; }
-  }
-}
-
 function downloadCurrentJson() {
   $('menuList').classList.remove('on');
   if (!rawData.length) { toast('내보낼 데이터가 없습니다.'); return; }
@@ -2161,21 +2120,15 @@ function toast(msg) {
   el.textContent = msg;
   el.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('on'), 3600);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 3800);
 }
 
 /* ---------------- boot ---------------- */
-$('gateForm').addEventListener('submit', doUnlock);
-$('pw').addEventListener('input', () => {
-  const kw = koreanModeWarning($('pw').value);
-  if (kw) setGateMsg(kw, 'warn');
-  else if ($('gateMsg').className.indexOf('warn') > -1) setGateMsg('', '');
-});
+$('gateForm').addEventListener('submit', doLogin);
 document.addEventListener('DOMContentLoaded', () => {
   updateDynamicHeaders();
   boot();
 });
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
